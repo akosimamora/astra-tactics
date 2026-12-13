@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Astra Tactics 3D — Magic Knights vs the Dark Mages</title>
+<style>
+*{box-sizing:border-box;margin:0;font-family:Verdana,Geneva,sans-serif}
+body{background:radial-gradient(1200px 700px at 30% 0%,#312e81,#0b0620 70%);color:#fff;min-height:100vh;overflow-x:hidden}
+#wrap{max-width:1280px;margin:0 auto;padding:10px 14px}
+header{display:flex;align-items:center;gap:14px}
+h1{font-size:30px;letter-spacing:1px;color:#fde047;text-shadow:0 3px 0 #b45309,0 6px 18px #000}
+h1 span{color:#fb7185}
+#phase{margin-left:auto;background:linear-gradient(90deg,#f59e0b,#ef4444);padding:8px 18px;border-radius:999px;font-weight:900;font-size:18px;box-shadow:0 4px 16px #0008}
+#order{display:flex;gap:6px;align-items:center;margin:8px 0;flex-wrap:wrap}
+#order b{color:#fde047;font-size:13px;letter-spacing:2px}
+.chip{padding:4px 10px;border-radius:999px;font-size:13px;font-weight:800;border:2px solid #fff3;background:#1e1b4b}
+.chip.p{border-color:#38bdf8;color:#bae6fd}.chip.e{border-color:#fb7185;color:#fecdd3}
+.chip.done{opacity:.35}.chip.sel{background:#f59e0b;color:#111}
+#main{display:flex;gap:14px}
+canvas{border-radius:18px;box-shadow:0 18px 50px #000c,0 0 0 4px #f59e0b;cursor:pointer;background:#134e4a}
+#panel{flex:1;background:linear-gradient(180deg,#1e1b4bcc,#0f0a2ee6);border:2px solid #6366f1;border-radius:18px;padding:14px;min-height:624px}
+#panel h2{color:#fde047;font-size:21px;margin-bottom:4px}
+#panel .sub{color:#c7d2fe;font-size:13px;margin-bottom:10px}
+.stat{display:flex;justify-content:space-between;background:#ffffff14;border-radius:10px;padding:7px 10px;margin:5px 0;font-size:15px}
+.stat b{color:#fde047}
+button{background:linear-gradient(180deg,#fbbf24,#f97316);border:0;color:#1c1005;font-weight:900;font-size:17px;padding:12px 20px;border-radius:14px;cursor:pointer;box-shadow:0 5px 0 #9a3412;width:100%;margin-top:10px}
+button{transition:transform .13s,filter .13s}
+button:hover:not(:disabled){transform:scale(1.045);filter:brightness(1.12)}
+button:active{transform:translateY(3px) scale(.98);box-shadow:0 2px 0 #9a3412}
+#btn-end{font-size:21px;padding:16px 20px}
+#btn-end.pulse{animation:endpulse .85s infinite alternate}
+@keyframes endpulse{from{box-shadow:0 5px 0 #9a3412,0 0 0 0 #facc1588}to{box-shadow:0 5px 0 #9a3412,0 0 26px 8px #facc15cc}}
+#tooltip{position:fixed;pointer-events:none;z-index:20;background:#0b0620ee;border:2px solid #fb7185;border-radius:12px;padding:8px 12px;font-size:14px;font-weight:800;display:none;box-shadow:0 8px 24px #000a}
+#tooltip .kill{color:#fde047}#tooltip .counter{color:#fca5a5}#tooltip .heal{color:#4ade80}
+#hintbar{position:absolute;left:14px;bottom:10px;background:#0b0620bb;border:1px solid #6366f1;border-radius:999px;padding:5px 14px;font-size:12px;color:#c7d2fe;transition:opacity 1.2s;pointer-events:none}
+#portrait.slide{animation:slidein .32s ease-out}
+@keyframes slidein{from{transform:translateX(26px);opacity:.2}to{transform:none;opacity:1}}
+#boardwrap{position:relative;flex:none}
+button.ghost{background:#312e81;color:#e0e7ff;box-shadow:0 5px 0 #17123d;font-size:14px;padding:9px}
+#log{margin-top:12px;font-size:13px;color:#c7d2fe;line-height:1.55;height:150px;overflow:hidden}
+#log div:first-child{color:#fff;font-weight:700}
+.legend{font-size:13px;line-height:1.9;margin-top:8px}
+.sw{display:inline-block;width:16px;height:16px;border-radius:4px;vertical-align:-3px;margin-right:7px;border:2px solid #fff8}
+.overlay{position:fixed;inset:0;background:radial-gradient(900px 600px at 50% 30%,#7c2d1288,#0b0620b8);display:flex;align-items:center;justify-content:center;z-index:9}
+.card{text-align:center;max-width:620px;padding:30px}
+.card h1{font-size:56px;line-height:1.02}
+.card p{font-size:18px;color:#e0e7ff;margin:16px 0;line-height:1.6}
+.card button{width:auto;padding:16px 44px;font-size:22px}
+.hidden{display:none!important}
+#banner{position:fixed;left:50%;top:42%;transform:translate(-50%,-50%) scale(.8);font-size:64px;font-weight:900;color:#fde047;text-shadow:0 4px 0 #b45309,0 10px 30px #000;opacity:0;pointer-events:none;z-index:8;transition:all .25s}
+#banner.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+</style></head><body>
+<div id="wrap">
+<header><h1>ASTRA TACTICS <span>⚔</span> Magic Knights vs Dark Mages</h1><div id="phase">PLAYER PHASE · Turn 1</div></header>
+<div id="order"><b>TURN ORDER ▸</b></div>
+<div id="main">
+<div id="boardwrap"><canvas id="cv" width="780" height="624"></canvas><div id="hintbar">🖱 Click unit → gold tile = move · red enemy = attack · drag = orbit · Tab/1–4 = select · E = end turn</div></div>
+<aside id="panel">
+<div id="portrait" style="float:right;width:118px;height:118px;border-radius:16px;overflow:hidden;border:3px solid #f59e0b;background:#312e81"></div>
+<h2 id="p-name">Select a Magic Knight</h2><div class="sub" id="p-sub">Gold tiles = move · Red tiles = attack range</div>
+<div id="p-stats"></div>
+<button id="btn-end">END TURN ▶</button>
+<button class="ghost" id="btn-sound">🔊 Sound on</button>
+<button class="ghost" id="btn-help">? How to play</button>
+<div class="legend">
+<div><span class="sw" style="background:#facc15"></span>Move range</div>
+<div><span class="sw" style="background:#ef4444"></span>Attack range</div>
+<div><span class="sw" style="background:#166534"></span>Pine forest: +2 DEF, slow</div>
+<div><span class="sw" style="background:#ec4899"></span>Star shrine: heal each turn</div>
+<div>🌀 Beware dark portals — reinforcements warp in!</div>
+<div>✨ A knight below 40% HP awakens their grimoire</div>
+</div>
+<div id="log"></div>
+</aside></div></div>
+<div id="banner"></div><div id="tooltip"></div>
+<div class="overlay" id="ov-title"><div class="card">
+<h1>ASTRA<br><span style="color:#fb7185">TACTICS</span></h1>
+<p><b style="color:#fde047">Magic Knights vs the Dark Mages!</b><br>Command Ren, wielder of the anti-magic blade, and his grimoire squad across 3 battlefields.<br>Move on gold tiles, strike on red, hide in pine forests,<br>and defeat <b style="color:#fb7185">LORD VEX</b>, master of the dark mages!</p>
+<button id="btn-start">▶ START BATTLE</button>
+<p style="font-size:14px">Mouse: click unit → click tile / enemy · drag = orbit 3D camera · wheel = zoom &nbsp;·&nbsp; Keys: arrows + Enter, E = end turn</p>
+</div></div>
+<div class="overlay hidden" id="ov-end"><div class="card">
+<h1 id="end-title">VICTORY!</h1><p id="end-text"></p>
+<button id="btn-next">▶ NEXT MAP</button>
+</div></div>
+<script src="three.js"></script>
+<script src="logic.js"></script>
+<script src="app.js"></script>
+</body></html>
